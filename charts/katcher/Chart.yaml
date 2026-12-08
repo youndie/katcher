@@ -16,7 +16,7 @@ appVersion: "0.8.7"
 #     helm dependency update charts/katcher
 dependencies:
   - name: shildik-sqlite
-    version: "0.1.0"
+    version: "0.2.0"
     repository: oci://ghcr.io/youndie/charts
     alias: shildik
     condition: shildik.enabled
