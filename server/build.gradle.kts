@@ -87,24 +87,21 @@ kotlin {
     // the key in `konan.properties` before editing it, its value continues onto a second line.
     // Rewriting it from memory drops `--gc-sections` and costs 316 488 bytes for nothing.
     //
-    // TWO RECIPES, CHOSEN BY THE COMPILER. The image links with the patched distribution from
-    // youndie/kotlin-native-rt (`-Pkotlin.native.version=<kotlin>-yrt.<n>`, set in the two workflows
-    // that link it and nowhere else — it exists for linux-x86_64 only, so a Mac asked for it fails
-    // on the download). Its `0003-static-executable` makes `-static` mean static: no
-    // `-dynamic-linker`, no `-Bdynamic` — and it asks for `sched_yield` itself. The stock compiler
-    // does none of that (KT-89362, open), so a Linux host building without the property keeps the
-    // hand recipe: `--no-dynamic-linker` plus a `linkerKonanFlags` with `-Bdynamic` removed. Both
-    // give a binary with no INTERP and no NEEDED. The recipe does not ask for `sched_yield`, which
-    // the collector calls while it waits for a concurrent sweeper; in a small program it stays weak
-    // undefined — a call to address 0. Here something else pulls it in: `nm` shows it defined
-    // (`W` with an address) on both compilers, checked on 27 September (#86).
+    // THE STOCK COMPILER, BY HAND. Stock Kotlin/Native's `-static` still passes `-dynamic-linker` and
+    // `-Bdynamic` (KT-89362, open), so the link adds `--no-dynamic-linker` and pins a
+    // `linkerKonanFlags` with `-Bdynamic` removed; the binary has no INTERP and no NEEDED. From #86
+    // to the Kotlin 2.5 move the image linked with a patched distribution from
+    // youndie/kotlin-native-rt that did this itself; it had no 2.5 build, and the owner chose the
+    // stock compiler over cutting one. The recipe does not ask for `sched_yield`, which the collector
+    // calls while it waits for a concurrent sweeper; in a small program it stays weak undefined — a
+    // call to address 0. Here something else pulls it in: `nm server.kexe` shows it defined (`W`
+    // with an address) — checked on 27 September (#86) and again on the 2.5 link.
     //
     // The gcc directory is pinned to 13 — what noble ships and what the builder image has. A host
     // with another gcc fails the link naming the path it could not find, which is the readable half
     // of a trade against globbing the filesystem at configuration time.
     val staticLinux =
         isLinuxX64Host && (project.findProperty("katcher.staticLink") as String?)?.toBoolean() != false
-    val patchedNative = (project.findProperty("kotlin.native.version") as String?)?.contains("-yrt.") == true
 
     // linuxX64 only, like the static link it belongs to: the library has no macOS variant, and the
     // native target on a Mac is macOS. The klib carries the compiled C and the `--wrap` linker
@@ -159,23 +156,15 @@ kotlin {
                 }
 
                 if (staticLinux) {
-                    if (patchedNative) {
-                        linkerOpts("-static", "-L/usr/lib/x86_64-linux-gnu")
-                    } else {
-                        linkerOpts("-static", "--no-dynamic-linker", "-L/usr/lib/x86_64-linux-gnu")
-                    }
+                    linkerOpts("-static", "--no-dynamic-linker", "-L/usr/lib/x86_64-linux-gnu")
                     freeCompilerArgs +=
                         "-Xoverride-konan-properties=" +
                         "targetSysRoot.linux_x64=/;" +
                         "crtFilesLocation.linux_x64=usr/lib/x86_64-linux-gnu;" +
                         "libGcc.linux_x64=usr/lib/gcc/x86_64-linux-gnu/13;" +
-                        "linkerGccFlags=-lgcc -lgcc_eh -lc" +
-                        if (patchedNative) {
-                            ""
-                        } else {
-                            ";linkerKonanFlags.linux_x64=-Bstatic -lstdc++ -ldl -lm -lpthread " +
-                                "--defsym __cxa_demangle=Konan_cxa_demangle --gc-sections"
-                        }
+                        "linkerGccFlags=-lgcc -lgcc_eh -lc;" +
+                        "linkerKonanFlags.linux_x64=-Bstatic -lstdc++ -ldl -lm -lpthread " +
+                        "--defsym __cxa_demangle=Konan_cxa_demangle --gc-sections"
                 }
             }
         }

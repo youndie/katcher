@@ -216,7 +216,7 @@ Everything else — call hierarchies, single-test runs, the debugger, `inspectio
 `server/Dockerfile` builds a statically linked `linuxX64` binary (the `staticLinux` block in
 `server/build.gradle.kts`) and puts it on `scratch` with one other thing, `zoneinfo`.
 
-That holds because of two pieces from youndie/kotlin-native-rt (#86), and neither is optional:
+That holds because of two pieces, and neither is optional:
 
 - **`iconv-unicode`**, a dependency of `nativeMain` on a Linux host. glibc's `iconv` loads its
   converters with `dlopen` — even UTF-8 — and Ktor's charset layer on Kotlin/Native *is* glibc
@@ -225,14 +225,14 @@ That holds because of two pieces from youndie/kotlin-native-rt (#86), and neithe
   22. On Ktor 3.5 every page reached `iconv` through URL encoding and was 500 without it (#55); since
   3.6.0 URL encoding has a UTF-8 fast path and the pages render either way, so the smoke posts a
   `charset=US-ASCII` form — 500 without the library.
-- **the patched compiler, `-Pkotlin.native.version=<kotlin>-yrt.<n>`**, set in the two workflows that
-  link the image (`KOTLIN_NATIVE_RT`) and nowhere else — the distribution is linux-x86_64 only, so a
-  Mac asked for it fails on the download. With it `-static` means static and `sched_yield` is linked
-  in. Without it (a Linux host building with the stock compiler) the `staticLinux` block falls back
-  to the hand recipe: `--no-dynamic-linker` and a `linkerKonanFlags` override (KT-89362).
+- **the static link recipe** in the `staticLinux` block: stock Kotlin/Native's `-static` still asks
+  for a dynamic linker (KT-89362), so the block adds `--no-dynamic-linker` and pins a
+  `linkerKonanFlags` without `-Bdynamic`. The image used to link with a patched compiler from
+  youndie/kotlin-native-rt that did this itself; there is no Kotlin 2.5 build of it, and since the 2.5
+  move the stock compiler links the image.
 
 `-Xoverride-konan-properties` pins `konan.properties` keys and is not a stable interface: a Kotlin
-bump can break the link, and so can a Kotlin bump without a matching `-yrt`. The `Image` workflow is
+bump can break the link. The `Image` workflow is
 what makes that a pull request's problem rather than a release's. `-Pkatcher.staticLink=false` links
 the old way on a machine without `g++`.
 
