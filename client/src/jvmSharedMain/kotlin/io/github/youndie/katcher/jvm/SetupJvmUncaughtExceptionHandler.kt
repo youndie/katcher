@@ -15,7 +15,7 @@ public fun setupJvmUncaughtExceptionHandler() {
     val currentHandler = Thread.getDefaultUncaughtExceptionHandler()
 
     Thread.setDefaultUncaughtExceptionHandler { t, e ->
-        runCatching { Katcher.catchFatal(e) }
+        val _ = runCatching { Katcher.catchFatal(e) }
         currentHandler?.uncaughtException(t, e)
     }
 }

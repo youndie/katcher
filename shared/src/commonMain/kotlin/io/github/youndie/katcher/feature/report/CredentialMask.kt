@@ -44,7 +44,7 @@ public object CredentialMask {
     /**
      * A name after a query separator, a line start, a space or the parenthesis of a data class's
      * `toString` (`Config(apiKey=…, …)`). `<` is out of the value so an already masked value is
-     * not matched again; `,` `)` `]` `}` are out so the masking stops where a `toString` field ends.
+     * not matched again; the comma and `)` `]` `}` are out so the masking stops where a `toString` field ends.
      */
     private val parameter = Regex("""(?m)([?&;(,{\[]|^|\s)([A-Za-z0-9_.-]+)=([^&\s#"'<>,;)\]}]+)""")
 

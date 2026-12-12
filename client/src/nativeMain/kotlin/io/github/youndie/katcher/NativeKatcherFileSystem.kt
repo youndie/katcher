@@ -58,7 +58,7 @@ public class NativeKatcherFileSystem(
         try {
             fs.write(probe) { writeUtf8("katcher") }
         } finally {
-            runCatching { fs.delete(probe, mustExist = false) }
+            val _ = runCatching { fs.delete(probe, mustExist = false) }
         }
     }
 
@@ -122,7 +122,7 @@ public class NativeKatcherFileSystem(
         "хранилище отчётов работает по возможности: потерянный отчёт лучше упавшего приложения",
     )
     private fun delete(path: Path) {
-        runCatching { fs.delete(path, mustExist = false) }
+        val _ = runCatching { fs.delete(path, mustExist = false) }
     }
 
     public companion object {
