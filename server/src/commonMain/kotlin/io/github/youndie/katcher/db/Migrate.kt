@@ -142,7 +142,7 @@ private fun sql(statements: List<String>): Migration =
             // A migration that fails must stop the start, not be stepped over: a server that runs
             // on a half-migrated schema breaks later, somewhere else, and by then nothing points
             // back here.
-            execute(statement).getOrThrow()
+            val _ = execute(statement).getOrThrow()
         }
     }
 
@@ -187,7 +187,7 @@ suspend fun ISQLite.migrateDb() {
                     ?.get(0) != null
 
             if (tablesExist) {
-                execute("PRAGMA user_version = 1;").getOrThrow()
+                val _ = execute("PRAGMA user_version = 1;").getOrThrow()
                 currentVersion = 1
                 println("Detected legacy database. Version set to 1.")
             }
@@ -198,7 +198,7 @@ suspend fun ISQLite.migrateDb() {
         if (currentVersion < targetVersion) {
             for (v in (currentVersion + 1)..targetVersion) {
                 allMigrations[v - 1].invoke(this)
-                this.execute("PRAGMA user_version = $v;").getOrThrow()
+                val _ = this.execute("PRAGMA user_version = $v;").getOrThrow()
                 println("Migrated to version $v")
             }
         }

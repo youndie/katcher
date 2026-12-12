@@ -118,14 +118,15 @@ private suspend fun QueryExecutor.setFingerprint(
     groupId: Long,
     fingerprint: String,
 ) {
-    execute(
-        Statement
-            .create("UPDATE error_groups SET fingerprint = :fingerprint WHERE id = :id")
-            .apply {
-                bind("fingerprint", fingerprint)
-                bind("id", groupId)
-            },
-    ).getOrThrow()
+    val _ =
+        execute(
+            Statement
+                .create("UPDATE error_groups SET fingerprint = :fingerprint WHERE id = :id")
+                .apply {
+                    bind("fingerprint", fingerprint)
+                    bind("id", groupId)
+                },
+        ).getOrThrow()
 }
 
 private suspend fun QueryExecutor.merge(
@@ -151,11 +152,12 @@ private suspend fun QueryExecutor.merge(
             "DELETE FROM error_groups WHERE id = :from",
         )
     statements.forEach { sql ->
-        execute(
-            Statement.create(sql).apply {
-                if (":into" in sql) bind("into", into)
-                bind("from", from)
-            },
-        ).getOrThrow()
+        val _ =
+            execute(
+                Statement.create(sql).apply {
+                    if (":into" in sql) bind("into", into)
+                    bind("from", from)
+                },
+            ).getOrThrow()
     }
 }

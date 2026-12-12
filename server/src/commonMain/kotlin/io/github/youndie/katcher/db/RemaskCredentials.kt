@@ -113,18 +113,19 @@ private suspend fun QueryExecutor.remaskReports() {
                     context != row.context ||
                     breadcrumbs != row.breadcrumbs
             if (changed) {
-                execute(
-                    Statement
-                        .create(
-                            "UPDATE reports SET message = :message, stacktrace = :stacktrace, context = :context, breadcrumbs = :breadcrumbs WHERE id = :id",
-                        ).apply {
-                            bind("message", message)
-                            bind("stacktrace", stacktrace)
-                            bind("context", context)
-                            bind("breadcrumbs", breadcrumbs)
-                            bind("id", row.id)
-                        },
-                ).getOrThrow()
+                val _ =
+                    execute(
+                        Statement
+                            .create(
+                                "UPDATE reports SET message = :message, stacktrace = :stacktrace, context = :context, breadcrumbs = :breadcrumbs WHERE id = :id",
+                            ).apply {
+                                bind("message", message)
+                                bind("stacktrace", stacktrace)
+                                bind("context", context)
+                                bind("breadcrumbs", breadcrumbs)
+                                bind("id", row.id)
+                            },
+                    ).getOrThrow()
             }
         }
         after = page.last().id
@@ -148,15 +149,16 @@ private suspend fun QueryExecutor.remaskGroups() {
             val title = CredentialMask.mask(row.title)
             val message = row.message?.let(CredentialMask::mask)
             if (title != row.title || message != row.message) {
-                execute(
-                    Statement
-                        .create("UPDATE error_groups SET title = :title, message = :message WHERE id = :id")
-                        .apply {
-                            bind("title", title)
-                            bind("message", message)
-                            bind("id", row.id)
-                        },
-                ).getOrThrow()
+                val _ =
+                    execute(
+                        Statement
+                            .create("UPDATE error_groups SET title = :title, message = :message WHERE id = :id")
+                            .apply {
+                                bind("title", title)
+                                bind("message", message)
+                                bind("id", row.id)
+                            },
+                    ).getOrThrow()
             }
             if (title != row.title) refingerprint(row)
         }
@@ -188,14 +190,15 @@ private suspend fun QueryExecutor.refingerprint(group: StoredGroupRow) {
             .firstOrNull()
     if (holder != null) return
 
-    execute(
-        Statement
-            .create("UPDATE error_groups SET fingerprint = :fingerprint WHERE id = :id")
-            .apply {
-                bind("fingerprint", fingerprint)
-                bind("id", group.id)
-            },
-    ).getOrThrow()
+    val _ =
+        execute(
+            Statement
+                .create("UPDATE error_groups SET fingerprint = :fingerprint WHERE id = :id")
+                .apply {
+                    bind("fingerprint", fingerprint)
+                    bind("id", group.id)
+                },
+        ).getOrThrow()
 }
 
 /**

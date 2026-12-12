@@ -34,28 +34,16 @@ plugins {
     // the root, with a comment saying it had to be there because project repositories override the
     // settings ones. They do — which is exactly what `FAIL_ON_PROJECT_REPOS` refuses, and why the
     // block is gone: declared once here, every module resolves the agent from the same place.
-    id("io.github.youndie.sborka.settings") version "0.5.0.140"
+    id("io.github.youndie.sborka.settings") version "0.5.0.142"
 }
 
 dependencyResolutionManagement {
-    // WHERE THE PATCHED KOTLIN/NATIVE COMES FROM, and only it (#86). The image links with
-    // `-Pkotlin.native.version=<kotlin>-yrt.<n>` from youndie/kotlin-native-rt, published under
-    // JetBrains' own coordinate — which the sborka repository above does not admit, since it takes
-    // `io.github.youndie.*` alone. This filter admits the `-yrt` versions of that one module and
-    // nothing else, so the stock distribution every other build uses keeps coming from Central.
-    // `iconv-unicode` needs no entry: its group is already `io.github.youndie`.
     repositories {
         // Only for `-Pkatcher.sample.client=<version>`: the native sample resolving the client as it
         // publishes, from `publishToMavenLocal` of the same commit (B-03). Never for anything else.
         if (providers.gradleProperty("katcher.sample.client").isPresent) {
             mavenLocal {
                 content { includeGroup("io.github.youndie.katcher") }
-            }
-        }
-        maven("https://reposilite.kotlin.website/snapshots") {
-            name = "kotlin-native-rt"
-            mavenContent {
-                includeVersionByRegex("org\\.jetbrains\\.kotlin", "kotlin-native-prebuilt", ".*-yrt\\.[0-9]+")
             }
         }
     }

@@ -70,16 +70,6 @@ concurrency:
   group: image-${{ github.ref }}
   cancel-in-progress: true
 
-# THE PATCHED KOTLIN/NATIVE THE IMAGE IS LINKED WITH (#86), from youndie/kotlin-native-rt: its
-# `-static` means static, which is half of what lets the runtime image carry no glibc files (the other
-# half is `iconv-unicode`, see `server/build.gradle.kts`). Named here and in
-# `publish-katcher-native.yaml`, which pushes the image this job tests — not in gradle.properties:
-# the distribution exists for linux-x86_64 alone, and a Mac asked for it fails on the download. Its
-# Kotlin part has to be the compiler the sborka catalog pins; a Kotlin bump without a matching `-yrt`
-# fails the link loudly, and #86 says how to step back to the stock one.
-env:
-  KOTLIN_NATIVE_RT: 2.4.20-yrt.2
-
 jobs:
   image:
     runs-on: ubuntu-latest
@@ -101,9 +91,9 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: ~/.konan
-          # The distribution is in the key because it is not in any file: bumping `KOTLIN_NATIVE_RT`
-          # alone would otherwise hit the old entry and download the new compiler on every run.
-          key: image-konan-${{ runner.os }}-${{ env.KOTLIN_NATIVE_RT }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          # The compiler is the one sborka pins, named by the settings plugin's version, so the key
+          # follows `settings.gradle.kts` as well as this repository's own catalog.
+          key: image-konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml', 'settings.gradle.kts') }}
           restore-keys: image-konan-${{ runner.os }}-
 
       # THE IMAGE `server/Dockerfile` NAMES AS ITS FIRST STAGE. It used to matter which glibc build
@@ -134,10 +124,9 @@ jobs:
             --volume "$HOME/.gradle":/home/gradle/.gradle \
             --volume "$HOME/.konan":/root/.konan \
             --env GRADLE_PROFILE="${{ inputs.profile && '--profile' || '' }}" \
-            --env KOTLIN_NATIVE_RT \
             gradle:9.8.0-jdk25-noble \
             sh -c 'apt-get update -qq && apt-get install -y --no-install-recommends -qq g++ >/dev/null \
-                   && gradle :server:linkReleaseExecutableNative --no-daemon --stacktrace -Pkotlin.native.version=$KOTLIN_NATIVE_RT $GRADLE_PROFILE \
+                   && gradle :server:linkReleaseExecutableNative --no-daemon --stacktrace $GRADLE_PROFILE \
                    && echo "--- inside the container ---" \
                    && echo "GRADLE_USER_HOME=$GRADLE_USER_HOME" \
                    && du -sh /root/.gradle /home/gradle/.gradle 2>/dev/null \
@@ -189,10 +178,9 @@ jobs:
             --volume "$PWD":/app --workdir /app \
             --volume "$HOME/.gradle":/home/gradle/.gradle \
             --volume "$HOME/.konan":/root/.konan \
-            --env KOTLIN_NATIVE_RT \
             gradle:9.8.0-jdk25-noble \
             sh -c 'set -e
-                   flags="-Pkotlin.native.version=$KOTLIN_NATIVE_RT -PVERSION=0.0.0-ci --no-daemon --console=plain"
+                   flags="-PVERSION=0.0.0-ci --no-daemon --console=plain"
                    gradle :shared:publishKotlinMultiplatformPublicationToMavenLocal :shared:publishLinuxX64PublicationToMavenLocal \
                           :client:publishKotlinMultiplatformPublicationToMavenLocal :client:publishLinuxX64PublicationToMavenLocal $flags
                    out=build/native-sample; mkdir -p $out

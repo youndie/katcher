@@ -30,8 +30,8 @@ FROM --platform=linux/amd64 gradle:9.8.2-jdk25-noble AS libc
 #    other charset still goes to glibc and, with no gconv here, fails with error 22 — `UTF-16` with a
 #    byte-order mark and `windows-1251` among them. Ktor's own reach for ISO-8859-1 (Basic auth, the
 #    websocket accept key) is covered.
-#  - the patched Kotlin/Native (`-yrt.<n>`, same repository) makes `-static` mean static, so there is
-#    no interpreter to find either.
+#  - the static link in `server/build.gradle.kts` (`--no-dynamic-linker` and a `linkerKonanFlags`
+#    without `-Bdynamic`) leaves no interpreter to find either.
 #
 # `dev/image-smoke.sh` is what says the two held: it renders a page behind authentication, and posts
 # a US-ASCII form. Drop the library and the same image answers that form with 500 and fails the
