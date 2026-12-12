@@ -18,11 +18,9 @@ kotlin {
     // оказывается ровно один нативный вариант — тот, что подошёл машине сборки.
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
     mingwX64()
 
     // A browser is a client of the ingest like any other, and `CreateReportParams` is the whole of

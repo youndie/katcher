@@ -30,11 +30,9 @@ kotlin {
     // и приложению на iOS не с чем собираться.
     linuxX64()
     linuxArm64()
-    macosX64()
     macosArm64()
     iosArm64()
     iosSimulatorArm64()
-    iosX64()
     mingwX64()
 
     sourceSets {
