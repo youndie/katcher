@@ -40,12 +40,13 @@ must never move its file.
 
 <!-- BEGIN INDEX -->
 
-## Open (2)
+## Open (3)
 
 | Task | | Priority | Size | Blocked by |
 |---|---|---|---|---|
 | [B-03](docs/backlog/B-03-native-client-smoke.md) `[?]` | A CI check sees a crash from a linked Kotlin/Native consumer arrive on the server, and the production silence is explained | P1 | M | - |
 | [B-02](docs/backlog/B-02-one-failure-one-group.md) `[?]` | One failure is one group: request data in the message no longer opens a group per variant | P2 | M | - |
+| [B-06](docs/backlog/B-06-mutation-survivors.md) `[ ]` | Pin what the first kaputt run left alive on the lines of two server fixes | P3 | S | - |
 
 ## Closed (3)
 
